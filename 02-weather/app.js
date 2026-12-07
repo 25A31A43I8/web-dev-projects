@@ -56,7 +56,7 @@ function metrics(list) {
 function render() {
   if (!report) return;
   const { current, days, hours, timezone } = report.values;
-  const opened=new Set([...document.querySelectorAll('#forecast details[open]')].map(e=>e.dataset.date));
+  const opened=new Set([...document.querySelectorAll('#forecast .day-card.is-open')].map(e=>e.dataset.date));
   $('#city-name').textContent = report.name;
   $('#source').textContent = report.demo ? 'Offline sample' : 'Live Open-Meteo forecast';
   $('#updated').textContent = report.demo ? 'Illustrative values · not current weather' :
@@ -85,11 +85,11 @@ function render() {
       element('span',weatherModel.condition(hour.code)),element('span','Rain: '+valueWithUnit(hour.rain,'%')));
     return card;
   }));
-  $('#forecast').replaceChildren(...days.map(day => {
-    const card=element('details',undefined,'day-card'); card.dataset.date=day.date; card.open=opened.has(day.date);
+  $('#forecast').replaceChildren(...days.map((day,index) => {
+    const card=element('article',undefined,'day-card'); card.dataset.date=day.date;
     const date=new Date(day.date+'T12:00:00Z');
     const dayLabel=Number.isNaN(date.getTime()) ? day.date : new Intl.DateTimeFormat('en',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'}).format(date);
-    const heading=element('summary'); heading.append(element('strong',dayLabel), element('span',
+    const heading=element('button',undefined,'day-toggle'); heading.type='button'; heading.append(element('strong',dayLabel), element('span',
       weatherModel.condition(day.code)+' · Low '+weatherModel.temperature(day.min,unit)+' · High '+weatherModel.temperature(day.max,unit)));
     const dl=element('dl',undefined,'metric-grid');
     dl.append(...metrics([
@@ -98,6 +98,15 @@ function render() {
       ['Dominant wind',direction(day.direction)],['Max UV index',valueWithUnit(day.uv,'')],
       ['Sunrise',clock(day.sunrise)],['Sunset',clock(day.sunset)]
     ]));
+    dl.id='day-details-'+index;
+    heading.setAttribute('aria-controls',dl.id);
+    function setExpanded(open) {
+      card.classList.toggle('is-open',open);
+      heading.setAttribute('aria-expanded',String(open));
+      dl.hidden=!open;
+    }
+    setExpanded(opened.has(day.date));
+    heading.addEventListener('click',()=>setExpanded(dl.hidden));
     card.append(heading,dl); return card;
   }));
 }
