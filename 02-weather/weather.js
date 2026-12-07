@@ -1,5 +1,41 @@
 'use strict';
 const weatherModel = {
+  placeType(place) {
+    if (place.feature_code === 'ADM1') return 'state';
+    if (place.feature_code === 'ADM2') return 'district';
+    if (/^PPL/.test(place.feature_code || '')) return 'city';
+    return 'other';
+  },
+  indianPlaces(payload, scope = 'india', kind = 'all') {
+    return weatherModel.locations(payload).filter(place => {
+      if (place.country_code !== 'IN') return false;
+      if (scope === 'andhra' && place.admin1 !== 'Andhra Pradesh' &&
+        !(place.name === 'Andhra Pradesh' && weatherModel.placeType(place) === 'state')) return false;
+      return kind === 'all' || weatherModel.placeType(place) === kind;
+    });
+  },
+  matchingAreas(query, data, scope = 'india', kind = 'all') {
+    const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().trim().replace(/\s+/g, ' ');
+    const [rawName,rawState] = query.split(',');
+    const name = normalize(rawName).replace(/^state of /, '');
+    const region = rawState ? normalize(rawState) : '';
+    if (kind === 'city' || !name) return [];
+    return data.locations
+      .filter(([label,code,,,level]) => {
+        const state = data.states[code] || '';
+        return (scope !== 'andhra' || code === '02') &&
+          (kind === 'all' || (kind === 'state' ? level === 1 : level === 2)) &&
+          (!region || normalize(state) === region || region === 'india' || region === 'in') &&
+          normalize(label).startsWith(name);
+      })
+      .sort(([left], [right]) => Number(normalize(right) === name) - Number(normalize(left) === name))
+      .slice(0,20)
+      .map(([label,code,latitude,longitude,level]) => ({
+        name:label, admin1:data.states[code] || '', country:'India', country_code:'IN', latitude, longitude,
+        feature_code:level === 1 ? 'ADM1' : 'ADM2'
+      }));
+  },
   condition(code) {
     if (!Number.isFinite(code)) return 'Unavailable';
     if (code === 0) return 'Clear';

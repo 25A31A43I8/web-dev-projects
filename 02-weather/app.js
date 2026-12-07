@@ -8,11 +8,15 @@ const sample = {
     {date:'Day 5',code:1,min:18,max:25}
   ]
 };
+const presets = {
+  rajahmundry: {name:'Rajahmundry', admin1:'Andhra Pradesh', country:'India', feature_code:'PPL', latitude:17.00517, longitude:81.77784},
+  kakinada: {name:'Kakinada', admin1:'Andhra Pradesh', country:'India', feature_code:'PPL', latitude:16.96036, longitude:82.23809}
+};
 let report, unit = 'C', request;
 function label(place) { return [...new Set([place.name, place.admin1, place.country].filter(Boolean))].join(', '); }
 function notice(message) { $('#notice').textContent = message; }
-function show(name, values, demo) {
-  report = { name, values, demo };
+function show(name, values, demo, placeType) {
+  report = { name, values, demo, placeType };
   $('#report').hidden = false;
   render();
 }
@@ -21,6 +25,9 @@ function render() {
   const { current, days } = report.values;
   $('#city-name').textContent = report.name;
   $('#source').textContent = report.demo ? 'Offline sample' : 'Live Open-Meteo forecast';
+  const area = report.placeType === 'state' || report.placeType === 'district';
+  $('#area-note').hidden = !area;
+  $('#area-note').textContent = area ? 'Forecast is for the selected location’s mapped point, not the entire ' + report.placeType + '.' : '';
   $('#temperature').textContent = weatherModel.temperature(current.temperature_2m, unit);
   $('#conditions').textContent = weatherModel.condition(current.weather_code);
   const metric = (value, suffix) => Number.isFinite(value) ? value + suffix : 'Unavailable';
@@ -64,31 +71,56 @@ function loadForecast(place) {
       daily:'weather_code,temperature_2m_min,temperature_2m_max'
     }, signal);
     if (signal.aborted) return;
-    show(name,weatherModel.normalize(payload),false);
+    show(name,weatherModel.normalize(payload),false,weatherModel.placeType(place));
     notice('Forecast updated.');
   });
 }
 $('#search').addEventListener('submit',event => {
   event.preventDefault();
-  const name = $('#city').value.trim();
+  let name = $('#city').value.trim();
+  const scope = $('#scope').value;
+  let kind = $('#kind').value;
+  if (/\s+district$/i.test(name)) {
+    name = name.replace(/\s+district$/i, '');
+    if (kind === 'all') kind = 'district';
+  }
   if (name.length < 2) { notice('Enter at least two characters.'); return; }
-  $('#places').replaceChildren(); notice('Searching for cities…');
+  $('#places').replaceChildren();
+  if (/^india$/i.test(name)) {
+    request?.abort(); request = null;
+    notice('Searching across India. Enter a state, district, or city name to see a forecast.');
+    return;
+  }
+  const areas = weatherModel.matchingAreas(name,indiaAreas,scope,kind);
+  if (kind === 'state' || kind === 'district') { request?.abort(); request = null; showMatches(areas); return; }
+  notice('Searching for places in ' + (scope === 'andhra' ? 'Andhra Pradesh' : 'India') + '…');
   run(async signal => {
-    const payload = await json('https://geocoding-api.open-meteo.com/v1/search', {name,count:'5',language:'en',format:'json'}, signal);
-    if (signal.aborted) return;
-    const results = weatherModel.locations(payload);
-    if (!results.length) { notice('No matching city. Try a different spelling.'); return; }
-    if (results.length === 1) { loadForecast(results[0]); return; }
-    notice('Choose a matching location.');
-    for (const place of results) {
-      const button = document.createElement('button');
-      button.type = 'button'; button.className = 'secondary';
-      button.textContent = label(place);
-      button.addEventListener('click', () => loadForecast(place));
-      $('#places').append(button);
+    const query = scope === 'andhra' ? name.split(',')[0].trim() + ', Andhra Pradesh' : name;
+    try {
+      const payload = await json('https://geocoding-api.open-meteo.com/v1/search', {name:query,count:'50',language:'en',format:'json',countryCode:'IN'}, signal);
+      if (signal.aborted) return;
+      const cities = weatherModel.indianPlaces(payload,scope,'city');
+      showMatches([...areas,...cities].slice(0,20));
+    } catch (error) {
+      if (signal.aborted || !areas.length) throw error;
+      showMatches(areas);
     }
   });
 });
+function showMatches(results) {
+  if (!results.length) { notice('No matching place. Try All places, All India, or search a nearby town.'); return; }
+  if (results.length === 1) { loadForecast(results[0]); return; }
+  notice('Choose a matching location.');
+  for (const place of results) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'secondary';
+    const type = weatherModel.placeType(place);
+    const district = type === 'city' && place.admin2 ? ' · ' + place.admin2 + ' district' : '';
+    button.textContent = label(place) + district + (type === 'state' || type === 'district' ? ' · ' + type : '');
+    button.addEventListener('click', () => loadForecast(place));
+    $('#places').append(button);
+  }
+}
 $('#demo').addEventListener('click', () => {
   request?.abort(); request = null;
   $('#places').replaceChildren();
@@ -102,3 +134,15 @@ for (const button of document.querySelectorAll('[data-unit]')) {
     render();
   });
 }
+
+function choosePreset(key) {
+  const place = presets[key];
+  if (!place) return;
+  $('#places').replaceChildren();
+  $('#city').value = place.name;
+  loadForecast(place);
+}
+for (const button of document.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => choosePreset(button.dataset.preset));
+}
+choosePreset('rajahmundry');

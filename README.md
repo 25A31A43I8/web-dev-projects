@@ -4,7 +4,7 @@ A collection of practice projects with independent setup instructions.
 
 | Project | Code | What to try |
 |---|---|---|
-| #02 City Weather | [Project folder](02-weather/) | Find Hyderabad, choose a result, toggle °C/°F, and try labeled sample data. |
+| #02 City Weather | [Project folder](02-weather/) | Start in Rajahmundry, switch to Kakinada, or search Indian states, districts, and cities. |
 
 ## Run locally
 

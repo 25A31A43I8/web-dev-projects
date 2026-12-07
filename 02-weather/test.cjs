@@ -20,3 +20,25 @@ test('validates locations and normalizes parallel forecast arrays',()=>{
   assert.deepEqual(data.days,[{date:'2026-01-02',code:1,min:19,max:25}]);
   assert.throws(()=>weather.normalize({daily:{}}),/Incomplete/);
 });
+
+test('restricts results to India and filters Andhra Pradesh, states and districts', () => {
+  const place=(name,admin1,feature_code,country_code='IN')=>({name,admin1,feature_code,country_code,latitude:17,longitude:81});
+  const apr=place('Rajahmundry','Andhra Pradesh','PPL');
+  const district=place('East Godavari','Andhra Pradesh','ADM2');
+  const state=place('Kerala','Kerala','ADM1');
+  const overseas=place('Hyderabad','Sindh','PPL','PK');
+  const payload={results:[apr,district,state,overseas]};
+  assert.deepEqual(weather.indianPlaces(payload),[apr,district,state]);
+  assert.deepEqual(weather.indianPlaces(payload,'andhra'),[apr,district]);
+  assert.deepEqual(weather.indianPlaces(payload,'india','state'),[state]);
+  assert.deepEqual(weather.indianPlaces(payload,'andhra','district'),[district]);
+});
+
+test('finds Kerala and East Godavari in the bundled administrative data', () => {
+  const areas = require('./india-areas.js');
+  assert.equal(Object.keys(areas.states).length,36);
+  assert.equal(weather.matchingAreas('Kerala',areas,'india','state')[0].name,'Kerala');
+  assert.equal(weather.matchingAreas('East Godavari',areas,'andhra','district')[0].admin1,'Andhra Pradesh');
+  assert.equal(weather.matchingAreas('Kerala',areas,'andhra','all').length,0);
+  assert.equal(weather.matchingAreas('Kakinada',areas,'andhra','district')[0].feature_code,'ADM2');
+});
