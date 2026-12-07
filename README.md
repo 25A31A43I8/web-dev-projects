@@ -1,2 +1,11 @@
-# web-dev-projects
-A collection of web development projects with source code, setup instructions, and live demos as they’re published. 
+# Web Development Projects
+
+A collection of practice projects with independent setup instructions.
+
+| Project | Code | What to try |
+|---|---|---|
+| #02 City Weather | [Project folder](02-weather/) | Find Hyderabad, choose a result, toggle °C/°F, and try labeled sample data. |
+
+## Run locally
+
+Run `python3 -m http.server 8000` from the repository root and open `http://localhost:8000/`. The Weather App needs no server-side runtime. See its [README](02-weather/README.md) for tests and API details.
