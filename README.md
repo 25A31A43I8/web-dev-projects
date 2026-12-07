@@ -2,11 +2,15 @@
 
 A collection of practice projects with independent setup instructions.
 
-| Project | Code | What to try |
-|---|---|---|
-| #02 City Weather | [Project folder](02-weather/) | Start in Rajahmundry, switch to Kakinada, or search Indian states, districts, and cities. |
+### 02 · City Weather
+Search Indian cities, districts, and states for a five-day forecast.
 
-| #05 Job Campus | [Project folder](05-job-campus/) | Learn interview rounds, practice an introduction, and track applications. |
+[Live Website](https://25a31a43i8.github.io/web-dev-projects/02-weather/) · [Project Code](02-weather/)
+
+### 05 · Job Campus
+Learn interview rounds, practice an introduction, and track applications.
+
+[Live Website](https://25a31a43i8.github.io/web-dev-projects/05-job-campus/) · [Project Code](05-job-campus/)
 
 ## Run locally
 
