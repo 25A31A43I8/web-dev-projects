@@ -33,7 +33,8 @@ button.secondary,.units button{background:var(--wash);color:var(--blue);border-c
 .units button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #985713;outline-offset:3px}
 .quick{margin-top:.7rem}#places:empty,.notice:empty{display:none}#places,.notice{margin-top:.65rem}
-#report{display:grid;gap:1rem}
+#report{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+#report > *{min-width:0}
 .conditions{background:linear-gradient(145deg,#fff,#e5f4ff);border-top:4px solid var(--amber)}
 .conditions .section-head{align-items:flex-start}
 #source{margin-bottom:.35rem}#updated{font-size:.85rem;margin-top:.25rem}
@@ -46,7 +47,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .metric-grid dd{margin:0;font-weight:800}
 #area-note{margin-top:.7rem}
 .forecast-section .section-head{margin-bottom:.2rem}
-.hour-scroll{overflow-x:auto;margin-top:.8rem;padding:.1rem .05rem .45rem;scrollbar-color:#709eb9 #e8f3fa}
+.hour-scroll{width:100%;max-width:100%;overflow-x:auto;margin-top:.8rem;padding:.1rem .05rem .45rem;scrollbar-color:#709eb9 #e8f3fa}
 #hours{display:flex;gap:.55rem;min-width:max-content;margin:0;padding:0;list-style:none}
 .hour-card{width:7.6rem;display:grid;gap:.1rem;border:1px solid var(--line);padding:.65rem;border-radius:.72rem;background:#f7fbff}
 .hour-card time,.hour-card span{font-size:.78rem;color:var(--muted)}
