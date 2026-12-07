@@ -58,3 +58,14 @@ test('aligns hourly details after local current time and derives daily humidity 
   assert.equal(report.days[0].rain,70);
   assert.equal(report.timezone,'IST');
 });
+
+test('temperature trend retains high/low times and handles flat or missing data', () => {
+  const report=weather.temperatureTrend([{time:'08:00',temp:20},{time:'09:00',temp:null},{time:'10:00',temp:27}]);
+  assert.equal(report.low.time,'08:00');
+  assert.equal(report.high.time,'10:00');
+  assert.equal(report.points.length,2);
+  assert.ok(report.points[0].y>report.points[1].y);
+  const flat=weather.temperatureTrend([{temp:26},{temp:26}]);
+  assert.ok(flat.points.every(point=>point.y===67));
+  assert.equal(weather.temperatureTrend([{temp:null}]),null);
+});

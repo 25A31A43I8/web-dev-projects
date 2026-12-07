@@ -16,3 +16,5 @@ An India-wide place search and five-day forecast using Open-Meteo's [geocoding](
 ## Read the full forecast
 
 The current panel lists feels-like temperature, humidity, wind and next-hour precipitation probability. Scroll through the next 24 hours or expand a day for local sunrise/sunset, UV, rain and wind. The daily humidity range is derived from hourly values. Forecast times are local to the selected location. The CSS uses a light sky-and-amber palette independently of the portfolio theme.
+
+The temperature trend uses the same hourly readings as the cards and does not make another API request. The high and low include the time of the first matching reading; the chart remains paired with text values for accessibility.

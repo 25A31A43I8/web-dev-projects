@@ -53,6 +53,30 @@ function metrics(list) {
     const row=element('div'); row.append(element('dt',name),element('dd',value)); return row;
   });
 }
+function svgElement(tag, attributes) {
+  const item=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [key,value] of Object.entries(attributes)) item.setAttribute(key,String(value));
+  return item;
+}
+function renderTrend(hours) {
+  const trend=weatherModel.temperatureTrend(hours);
+  $('#temperature-trend').hidden=!trend;
+  if (!trend) return;
+  const {points,low,high}=trend;
+  $('#trend-range').replaceChildren(...metrics([
+    ['Low',weatherModel.temperature(low.temp,unit)+' · '+clock(low.time)],
+    ['High',weatherModel.temperature(high.temp,unit)+' · '+clock(high.time)]
+  ]));
+  const grid=[18,67,116].map(y=>svgElement('line',{x1:12,y1:y,x2:588,y2:y,class:'trend-gridline'}));
+  const coordinates=points.map(point=>point.x.toFixed(1)+','+point.y.toFixed(1)).join(' ');
+  const fill=svgElement('polygon',{points:points[0].x+',130 '+coordinates+' '+points.at(-1).x+',130',class:'trend-fill'});
+  const line=svgElement('polyline',{points:coordinates,class:'trend-line'});
+  const max=points.find(point=>point.index===high.index);
+  const marker=svgElement('circle',{cx:max.x,cy:max.y,r:4.5,class:'trend-marker'});
+  $('#trend-chart').replaceChildren(...grid,fill,line,marker);
+  const ticks=[points[0],points[Math.floor(points.length/2)],points.at(-1)];
+  $('#trend-axis').replaceChildren(...ticks.map(p=>element('span',clock(p.time))));
+}
 function render() {
   if (!report) return;
   const { current, days, hours, timezone } = report.values;
@@ -77,6 +101,7 @@ function render() {
     ['Current precipitation',valueWithUnit(current.precipitation,' mm')],
     ['Sunrise',clock(days[0]?.sunrise)],['Sunset',clock(days[0]?.sunset)]
   ]));
+  renderTrend(hours);
   $('#hours-empty').hidden = Boolean(hours.length);
   $('#hours').replaceChildren(...hours.map(hour => {
     const card=element('li',undefined,'hour-card'), time=element('time',clock(hour.time));

@@ -4,10 +4,10 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="City Weather. Current conditions, hourly outlooks, and five-day forecasts across India.">
   <title>City Weather · India</title>
-  <link rel="stylesheet" href="styles.css?v=details-3">
+  <link rel="stylesheet" href="styles.css?v=trend-1">
   <script src="india-areas.js?v=india-2" defer></script>
-  <script src="weather.js?v=details-1" defer></script>
-  <script src="app.js?v=details-2" defer></script>
+  <script src="weather.js?v=trend-1" defer></script>
+  <script src="app.js?v=trend-1" defer></script>
 </head>
 <body class="weather">
   <a class="skip" href="#main">Skip to content</a>
@@ -48,7 +48,15 @@
       </div>
       <section class="panel forecast-section" aria-labelledby="hour-title">
         <div class="section-head"><h2 id="hour-title">Next 24 hours</h2><span class="tag">LOCAL TIME</span></div>
-        <p class="muted">Scroll across to see the forecast by hour.</p>
+        <div class="trend" id="temperature-trend" hidden>
+          <div class="trend-head">
+            <div><h3>Temperature trend</h3><p class="muted">Forecast high and low in the next 24 hours.</p></div>
+            <dl class="trend-range" id="trend-range"></dl>
+          </div>
+          <svg id="trend-chart" class="trend-chart" viewBox="0 0 600 142" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="trend-axis" id="trend-axis" aria-hidden="true"></div>
+        </div>
+        <p class="muted">Scroll across for temperature, conditions, and rain chance by hour.</p>
         <div class="hour-scroll" role="region" aria-label="Hourly forecast cards" tabindex="0"><ol id="hours"></ol></div>
         <p class="muted" id="hours-empty" hidden>Hourly details are unavailable for this result.</p>
       </section>

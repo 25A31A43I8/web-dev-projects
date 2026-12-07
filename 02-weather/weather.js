@@ -36,6 +36,20 @@ const weatherModel = {
         feature_code:level === 1 ? 'ADM1' : 'ADM2'
       }));
   },
+  temperatureTrend(hours) {
+    const points = hours.map((hour,index) => ({...hour,index})).filter(hour => Number.isFinite(hour.temp));
+    if (points.length < 2) return null;
+    const low = points.reduce((best,point) => point.temp < best.temp ? point : best);
+    const high = points.reduce((best,point) => point.temp > best.temp ? point : best);
+    const spread = high.temp - low.temp;
+    const span = Math.max(1,hours.length-1);
+    return {
+      low, high, points:points.map(point => ({
+        ...point, x:12 + 576 * point.index / span,
+        y:67 - (spread ? (point.temp - (high.temp + low.temp)/2) / spread * 98 : 0)
+      }))
+    };
+  },
   condition(code) {
     if (!Number.isFinite(code)) return 'Unavailable';
     if (code === 0) return 'Clear';
