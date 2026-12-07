@@ -1,12 +1,20 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
 const sample = {
-  current: {temperature_2m:24, relative_humidity_2m:62, wind_speed_10m:12, weather_code:2},
+  current: {temperature_2m:24, apparent_temperature:25, relative_humidity_2m:62,
+    wind_speed_10m:12, wind_direction_10m:90, weather_code:2, cloud_cover:45,
+    surface_pressure:1012, precipitation:0},
+  timezone: '',
+  hours: Array.from({length:24}, (_,i) => ({
+    time:'Sample ' + String(i + 1).padStart(2,'0'), temp:Math.round(23 + 5 * Math.sin(i / 5)),
+    code:i < 10 ? 2 : 1, rain:i < 10 ? 20 : 10
+  })),
   days: [
     {date:'Day 1',code:2,min:17,max:24},{date:'Day 2',code:0,min:20,max:28},
     {date:'Day 3',code:3,min:19,max:27},{date:'Day 4',code:80,min:18,max:26},
     {date:'Day 5',code:1,min:18,max:25}
-  ]
+  ].map((day,i) => ({...day,sunrise:'06:20',sunset:'17:40',rain:i===3?60:15,rainTotal:i===3?3:0,
+    wind:13+i,direction:90,uv:4,humidityLow:52,humidityHigh:72}))
 };
 const presets = {
   rajahmundry: {name:'Rajahmundry', admin1:'Andhra Pradesh', country:'India', feature_code:'PPL', latitude:17.00517, longitude:81.77784},
@@ -20,29 +28,77 @@ function show(name, values, demo, placeType) {
   $('#report').hidden = false;
   render();
 }
+function valueWithUnit(value,suffix) {
+  return Number.isFinite(value) ? value + suffix : 'Unavailable';
+}
+function clock(time) {
+  if (!time) return 'Unavailable';
+  return time.includes('T') ? time.split('T')[1] : time;
+}
+function direction(degrees) {
+  if (!Number.isFinite(degrees)) return 'Unavailable';
+  return ['N','NE','E','SE','S','SW','W','NW'][Math.round(degrees / 45) % 8] + ' (' + degrees + '°)';
+}
+function humidityRange(low,high) {
+  return Number.isFinite(low) && Number.isFinite(high) ? low + '–' + high + '%' : 'Unavailable';
+}
+function element(tag,text,className) {
+  const el=document.createElement(tag);
+  if (text !== undefined) el.textContent=text;
+  if (className) el.className=className;
+  return el;
+}
+function metrics(list) {
+  return list.map(([name,value]) => {
+    const row=element('div'); row.append(element('dt',name),element('dd',value)); return row;
+  });
+}
 function render() {
   if (!report) return;
-  const { current, days } = report.values;
+  const { current, days, hours, timezone } = report.values;
+  const opened=new Set([...document.querySelectorAll('#forecast details[open]')].map(e=>e.dataset.date));
   $('#city-name').textContent = report.name;
   $('#source').textContent = report.demo ? 'Offline sample' : 'Live Open-Meteo forecast';
+  $('#updated').textContent = report.demo ? 'Illustrative values · not current weather' :
+    (current.time ? 'Forecast time: ' + current.time.replace('T',' · ') + (timezone ? ' ' + timezone : '') : 'Local time');
   const area = report.placeType === 'state' || report.placeType === 'district';
   $('#area-note').hidden = !area;
   $('#area-note').textContent = area ? 'Forecast is for the selected location’s mapped point, not the entire ' + report.placeType + '.' : '';
   $('#temperature').textContent = weatherModel.temperature(current.temperature_2m, unit);
   $('#conditions').textContent = weatherModel.condition(current.weather_code);
-  const metric = (value, suffix) => Number.isFinite(value) ? value + suffix : 'Unavailable';
-  $('#details').textContent = 'Humidity: ' + metric(current.relative_humidity_2m,'%') + ' · Wind: ' + metric(current.wind_speed_10m,' km/h');
-  $('#forecast').replaceChildren(...days.map(day => {
-    const card = document.createElement('article'); card.className = 'panel';
-    const heading = document.createElement('h3');
-    const date = new Date(day.date + 'T12:00:00Z');
-    heading.textContent = Number.isNaN(date.getTime()) ? day.date : new Intl.DateTimeFormat('en', {weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(date);
-    const summary = document.createElement('p');
-    summary.textContent = weatherModel.condition(day.code);
-    const range = document.createElement('p'); range.className = 'muted';
-    range.textContent = 'Low ' + weatherModel.temperature(day.min,unit) + ' · High ' + weatherModel.temperature(day.max,unit);
-    card.append(heading, summary, range);
+  $('#feels-inline').textContent = 'Feels like ' + weatherModel.temperature(current.apparent_temperature,unit);
+  $('#metrics').replaceChildren(...metrics([
+    ['Next hour rain chance',valueWithUnit(hours[0]?.rain,'%')],
+    ['Humidity',valueWithUnit(current.relative_humidity_2m,'%')],
+    ['Wind speed',valueWithUnit(current.wind_speed_10m,' km/h')],
+    ['Wind direction',direction(current.wind_direction_10m)],
+    ['Cloud cover',valueWithUnit(current.cloud_cover,'%')],
+    ['Surface pressure',valueWithUnit(current.surface_pressure,' hPa')],
+    ['Current precipitation',valueWithUnit(current.precipitation,' mm')],
+    ['Sunrise',clock(days[0]?.sunrise)],['Sunset',clock(days[0]?.sunset)]
+  ]));
+  $('#hours-empty').hidden = Boolean(hours.length);
+  $('#hours').replaceChildren(...hours.map(hour => {
+    const card=element('li',undefined,'hour-card'), time=element('time',clock(hour.time));
+    if (!report.demo) time.dateTime=hour.time;
+    card.append(time,element('strong',weatherModel.temperature(hour.temp,unit)),
+      element('span',weatherModel.condition(hour.code)),element('span','Rain: '+valueWithUnit(hour.rain,'%')));
     return card;
+  }));
+  $('#forecast').replaceChildren(...days.map(day => {
+    const card=element('details',undefined,'day-card'); card.dataset.date=day.date; card.open=opened.has(day.date);
+    const date=new Date(day.date+'T12:00:00Z');
+    const dayLabel=Number.isNaN(date.getTime()) ? day.date : new Intl.DateTimeFormat('en',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'}).format(date);
+    const heading=element('summary'); heading.append(element('strong',dayLabel), element('span',
+      weatherModel.condition(day.code)+' · Low '+weatherModel.temperature(day.min,unit)+' · High '+weatherModel.temperature(day.max,unit)));
+    const dl=element('dl',undefined,'metric-grid');
+    dl.append(...metrics([
+      ['Peak rain chance',valueWithUnit(day.rain,'%')],['Precipitation total',valueWithUnit(day.rainTotal,' mm')],
+      ['Humidity range',humidityRange(day.humidityLow,day.humidityHigh)],['Peak wind',valueWithUnit(day.wind,' km/h')],
+      ['Dominant wind',direction(day.direction)],['Max UV index',valueWithUnit(day.uv,'')],
+      ['Sunrise',clock(day.sunrise)],['Sunset',clock(day.sunset)]
+    ]));
+    card.append(heading,dl); return card;
   }));
 }
 function run(operation) {
@@ -67,8 +123,9 @@ function loadForecast(place) {
   run(async signal => {
     const payload = await json('https://api.open-meteo.com/v1/forecast', {
       latitude:place.latitude, longitude:place.longitude, timezone:'auto', forecast_days:'5',
-      current:'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m',
-      daily:'weather_code,temperature_2m_min,temperature_2m_max'
+      current:'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,cloud_cover,surface_pressure,precipitation',
+      hourly:'temperature_2m,relative_humidity_2m,weather_code,precipitation_probability',
+      daily:'weather_code,temperature_2m_min,temperature_2m_max,sunrise,sunset,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max'
     }, signal);
     if (signal.aborted) return;
     show(name,weatherModel.normalize(payload),false,weatherModel.placeType(place));

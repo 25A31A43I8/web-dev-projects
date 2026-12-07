@@ -17,7 +17,7 @@ test('validates locations and normalizes parallel forecast arrays',()=>{
   assert.deepEqual(weather.locations({results:[valid,{name:'No coordinates'}]}),[valid]);
   assert.deepEqual(weather.locations({}),[]);
   const data=weather.normalize({current:{temperature_2m:25},daily:{time:['2026-01-02'],weather_code:[1],temperature_2m_min:[19],temperature_2m_max:[25]}});
-  assert.deepEqual(data.days,[{date:'2026-01-02',code:1,min:19,max:25}]);
+  assert.deepEqual(data.days.map(({date,code,min,max})=>({date,code,min,max})),[{date:'2026-01-02',code:1,min:19,max:25}]);
   assert.throws(()=>weather.normalize({daily:{}}),/Incomplete/);
 });
 
@@ -41,4 +41,20 @@ test('finds Kerala and East Godavari in the bundled administrative data', () => 
   assert.equal(weather.matchingAreas('East Godavari',areas,'andhra','district')[0].admin1,'Andhra Pradesh');
   assert.equal(weather.matchingAreas('Kerala',areas,'andhra','all').length,0);
   assert.equal(weather.matchingAreas('Kakinada',areas,'andhra','district')[0].feature_code,'ADM2');
+});
+
+test('aligns hourly details after local current time and derives daily humidity range', () => {
+  const time = Array.from({length:30},(_,i)=>'2026-01-'+(i<24?'02':'03')+'T'+String(i%24).padStart(2,'0')+':00');
+  const humidity=time.map((_,i)=>40+i);
+  const report=weather.normalize({timezone_abbreviation:'IST',current:{time:'2026-01-02T05:15'},
+    hourly:{time,relative_humidity_2m:humidity,precipitation_probability:time.map((_,i)=>i)},
+    daily:{time:['2026-01-02'],sunrise:['2026-01-02T06:20'],precipitation_probability_max:[70]}});
+  assert.equal(report.hours.length,24);
+  assert.equal(report.hours[0].time,'2026-01-02T06:00');
+  assert.equal(report.hours[0].rain,6);
+  assert.equal(report.days[0].humidityLow,40);
+  assert.equal(report.days[0].humidityHigh,63);
+  assert.equal(report.days[0].sunrise,'2026-01-02T06:20');
+  assert.equal(report.days[0].rain,70);
+  assert.equal(report.timezone,'IST');
 });

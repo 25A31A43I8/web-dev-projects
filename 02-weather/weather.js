@@ -58,13 +58,34 @@ const weatherModel = {
     return Array.isArray(results) ? results.filter(p => typeof p?.name === 'string' && Number.isFinite(p.latitude) && Number.isFinite(p.longitude)) : [];
   },
   normalize(payload) {
-    const { current, daily } = payload || {};
+    const { current, daily, hourly, timezone_abbreviation } = payload || {};
     if (!current || !Array.isArray(daily?.time) || !daily.time.length) throw new Error('Incomplete forecast');
+    const hours = (Array.isArray(hourly?.time) ? hourly.time : [])
+      .map((time, i) => ({time, temp:hourly.temperature_2m?.[i], rain:hourly.precipitation_probability?.[i],
+        code:hourly.weather_code?.[i], humidity:hourly.relative_humidity_2m?.[i]}))
+      .filter(hour => typeof hour.time === 'string');
+    const nextHours = hours.filter(hour => !current.time || hour.time > current.time).slice(0,24);
+    const humidityByDate = new Map();
+    for (const hour of hours) {
+      if (!Number.isFinite(hour.humidity)) continue;
+      const date = hour.time.slice(0,10);
+      const humidity = humidityByDate.get(date) || [];
+      humidity.push(hour.humidity);
+      humidityByDate.set(date,humidity);
+    }
     return {
-      current,
-      days: daily.time.slice(0,5).map((date, i) => ({
-        date, code:daily.weather_code?.[i], min:daily.temperature_2m_min?.[i], max:daily.temperature_2m_max?.[i]
-      }))
+      current, timezone:timezone_abbreviation || '', hours:nextHours,
+      days: daily.time.slice(0,5).map((date, i) => {
+        const humidity = humidityByDate.get(date) || [];
+        return {
+          date, code:daily.weather_code?.[i], min:daily.temperature_2m_min?.[i], max:daily.temperature_2m_max?.[i],
+          sunrise:daily.sunrise?.[i], sunset:daily.sunset?.[i], rain:daily.precipitation_probability_max?.[i],
+          rainTotal:daily.precipitation_sum?.[i], wind:daily.wind_speed_10m_max?.[i],
+          direction:daily.wind_direction_10m_dominant?.[i], uv:daily.uv_index_max?.[i],
+          humidityLow:humidity.length ? Math.min(...humidity) : undefined,
+          humidityHigh:humidity.length ? Math.max(...humidity) : undefined
+        };
+      })
     };
   }
 };

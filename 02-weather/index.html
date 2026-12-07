@@ -1,10 +1,64 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="City Weather · Indian city, district and state forecasts"><title>City Weather</title><link rel="stylesheet" href="styles.css?v=india-2"><script src="india-areas.js?v=india-2" defer></script><script src="weather.js?v=india-2" defer></script><script src="app.js?v=india-2" defer></script></head><body class="weather"><a class="skip" href="#main">Skip to content</a><header><div class="shell"><strong>City Weather</strong><span class="tag">Forecast desk</span></div></header><main id="main"><section class="hero"><p class="tag">Project 02 / Live API</p><h1>Look up the sky.</h1><p class="lede">Check current conditions and a five-day outlook. Search cities, districts, and states across India.</p></section><section class="panel" aria-labelledby="weather-search"><h2 id="weather-search">Find a place</h2><form id="search"><div class="search-filters">
-<label for="scope">Search area<select id="scope"><option value="india">All India</option><option value="andhra">Andhra Pradesh</option></select></label>
-<label for="kind">Place type<select id="kind"><option value="all">All places</option><option value="city">City or town</option><option value="district">District</option><option value="state">State or union territory</option></select></label>
-</div><label for="city">Place name</label><div class="row">
-<input id="city" required minlength="2" maxlength="80" placeholder="e.g. Rajahmundry, East Godavari, Kerala"><button>Search</button></div></form>
-<div class="row space" aria-label="Quick locations">
-<button type="button" class="secondary" data-preset="rajahmundry">Rajahmundry</button>
-<button type="button" class="secondary" data-preset="kakinada">Kakinada</button>
-<button type="button" class="secondary" id="demo">Use sample data</button></div><div class="row space" id="places" aria-label="Matching places"></div><p id="notice" class="muted space" role="status"></p></section><section id="report" hidden aria-labelledby="city-name"><div class="panel"><div class="row report-head"><div><p id="source" class="tag"></p><h2 id="city-name"></h2></div><div class="row" aria-label="Temperature unit"><button type="button" data-unit="C" aria-pressed="true">°C</button><button type="button" data-unit="F" aria-pressed="false">°F</button></div></div><p id="temperature"></p><p id="conditions"></p><p id="details" class="muted"></p><p id="area-note" class="muted" hidden></p></div><h2 class="space">Five-day outlook</h2><div id="forecast" class="grid"></div></section><footer>Live data: <a href="https://open-meteo.com/">Open-Meteo</a>. Administrative locations: <a href="https://www.geonames.org/export/">GeoNames (CC BY 4.0)</a>. Sample data is illustrative, not a forecast.</footer></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="City Weather. Current conditions, hourly outlooks, and five-day forecasts across India.">
+  <title>City Weather · India</title>
+  <link rel="stylesheet" href="styles.css?v=details-1">
+  <script src="india-areas.js?v=india-2" defer></script>
+  <script src="weather.js?v=details-1" defer></script>
+  <script src="app.js?v=details-1" defer></script>
+</head>
+<body class="weather">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header"><div class="shell"><a class="brand" href="../"><i class="sun-mark" aria-hidden="true"></i>City Weather</a><span class="tag">PROJECT 02 · INDIA</span></div></header>
+  <main class="shell" id="main">
+    <section class="hero">
+      <p class="eyebrow">THE LOCAL FORECAST</p>
+      <h1>Weather across India.</h1>
+      <p class="lede">Check what’s happening now, plan the next 24 hours, and look ahead five days.</p>
+    </section>
+    <section class="panel lookup" aria-labelledby="weather-search">
+      <div class="section-head"><h2 id="weather-search">Find a place</h2><span class="tag">CITY · DISTRICT · STATE</span></div>
+      <form id="search">
+        <div class="search-filters">
+          <label for="scope">Search area<select id="scope"><option value="india">All India</option><option value="andhra">Andhra Pradesh</option></select></label>
+          <label for="kind">Place type<select id="kind"><option value="all">All places</option><option value="city">City or town</option><option value="district">District</option><option value="state">State or union territory</option></select></label>
+        </div>
+        <label for="city">Place name</label>
+        <div class="row search-row"><input id="city" required minlength="2" maxlength="80" placeholder="e.g. Rajahmundry, East Godavari, Kerala"><button>Search</button></div>
+      </form>
+      <div class="row quick" aria-label="Quick locations">
+        <button type="button" class="secondary" data-preset="rajahmundry">Rajahmundry</button>
+        <button type="button" class="secondary" data-preset="kakinada">Kakinada</button>
+        <button type="button" class="secondary" id="demo">Use sample data</button>
+      </div>
+      <div class="row" id="places" aria-label="Matching places"></div>
+      <p id="notice" class="muted notice" role="status"></p>
+    </section>
+    <section id="report" hidden aria-labelledby="city-name">
+      <div class="panel conditions">
+        <div class="section-head">
+          <div><p id="source" class="tag"></p><h2 id="city-name"></h2><p id="updated" class="muted"></p></div>
+          <div class="row units" aria-label="Temperature unit"><button type="button" data-unit="C" aria-pressed="true">°C</button><button type="button" data-unit="F" aria-pressed="false">°F</button></div>
+        </div>
+        <div class="current-reading"><p id="temperature" class="reading"></p><div><p id="conditions"></p><p id="feels-inline" class="muted"></p></div></div>
+        <dl id="metrics" class="metric-grid"></dl>
+        <p id="area-note" class="muted" hidden></p>
+      </div>
+      <section class="panel forecast-section" aria-labelledby="hour-title">
+        <div class="section-head"><h2 id="hour-title">Next 24 hours</h2><span class="tag">LOCAL TIME</span></div>
+        <p class="muted">Scroll across to see the forecast by hour.</p>
+        <div class="hour-scroll" role="region" aria-label="Hourly forecast cards" tabindex="0"><ol id="hours"></ol></div>
+        <p class="muted" id="hours-empty" hidden>Hourly details are unavailable for this result.</p>
+      </section>
+      <section class="panel forecast-section" aria-labelledby="daily-title">
+        <div class="section-head"><h2 id="daily-title">Five-day outlook</h2><span class="tag">DAILY DETAILS</span></div>
+        <p class="muted">Open a day for rain, humidity, wind, sunrise, and sunset.</p>
+        <div id="forecast"></div>
+      </section>
+    </section>
+    <footer>Weather data: <a href="https://open-meteo.com/">Open-Meteo</a>. Administrative locations: <a href="https://www.geonames.org/export/">GeoNames</a>. Sample data is illustrative.</footer>
+  </main>
+</body>
+</html>
