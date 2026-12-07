@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A step-by-step guide to campus placements, interview English, and tracking job applications."><title>Job Campus | Placement Prep for Students</title><link rel="stylesheet" href="./style.css"><script defer src="./content.js"></script><script defer src="./model.js"></script><script defer src="./visuals.js"></script><script defer src="./app.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar"><a href="#intro" class="brand"><span>JC</span> Job Campus</a><nav aria-label="Main navigation"><a href="#intro">Introduction</a><a href="#guide">Guide</a><a href="#tracker">Tracker</a></nav></div></header>
+<main id="main" class="wrap" tabindex="-1">
+<section id="intro" aria-labelledby="intro-title">
+ <header class="hero"><div><p class="kicker">PROJECT 05 / INTRODUCTION</p><h1 id="intro-title" tabindex="-1">From campus<br>to interview<span>.</span></h1><p>Learn where to look for roles, what to do before an interview, and how to follow through after you apply.</p></div><ol class="hero-map" aria-label="Placement journey"><li><b>01</b> Find a role</li><li><b>02</b> Prepare</li><li><b>03</b> Attend</li><li><b>04</b> Follow up</li></ol></header>
+ <section class="panel why"><p class="kicker">WHY THIS EXISTS</p><h2>Find your next step, not another long list.</h2><p>Placement notices, interview tips, and application dates often end up in different places. Job Campus gives you a clear path through them. There is also a guide for placement teams: how to identify suitable employers, make a specific invitation, and organize a hiring drive responsibly.</p></section>
+ <section class="panel start"><p class="kicker">HOW TO USE JOB CAMPUS</p><h2>Read. Practice. Track.</h2><div class="process"><p><strong>Read a point.</strong><br>See how the steps connect in a diagram, then look at an example image.</p><p><strong>Try the exercise.</strong><br>Practice an English answer, prepare for a round, or draft a recruiter message.</p><p><strong>Track an application.</strong><br>Record the stage and what you need to do next. It stays in this browser.</p></div><a class="primary" href="#guide">Start preparing</a><p class="fine">This is a preparation guide, not a live job listing service. It doesn’t apply to jobs or send emails.</p></section>
+</section>
+<section id="guide" hidden aria-labelledby="guide-title">
+ <header class="page-head"><p class="kicker">THE PLACEMENT GUIDE</p><h1 id="guide-title" tabindex="-1">Start where you are.</h1><p>Six modules, with diagrams, illustrated examples and practice.</p></header>
+ <nav id="module-list" aria-label="Guide topics"></nav>
+ <article class="module" id="module"></article>
+ <section id="english-lab" class="panel" hidden><p class="kicker">ENGLISH PRACTICE</p><h2>Write your 60-second introduction</h2><label for="practice">Your answer (saved on this device)</label><textarea id="practice" rows="5" maxlength="1200" placeholder="I’m a… My strongest project is… I’m looking for…"></textarea><button id="save-practice" type="button" class="primary">Save my answer</button></section>
+</section>
+<section id="tracker" hidden aria-labelledby="tracker-title">
+ <header class="page-head"><p class="kicker">YOUR WORKSPACE</p><h1 id="tracker-title" tabindex="-1">Application tracker</h1><p>Save the role, its current stage and the next important date. No account or server is required.</p></header>
+ <form class="panel" id="job-form"><div class="form-row"><label>Company <input name="company" maxlength="70" required placeholder="Company name"></label><label>Role <input name="role" maxlength="80" required placeholder="e.g. Frontend Intern"></label></div><div class="form-row"><label>Next date (optional) <input name="date" type="date"></label><label>Stage <select id="new-stage" name="stage"></select></label></div><button class="primary">Add application</button></form>
+ <div class="panel"><div class="count"><h2>My applications</h2><span id="job-count"></span></div><p class="fine">Stored only in this browser. Don’t include passwords, personal documents, or confidential interview material.</p><ul id="job-list"></ul></div>
+</section>
+<p id="feedback" class="wrap status" role="status" aria-live="polite"></p>
+</main>
+<footer class="wrap foot"><span>JOB CAMPUS · PROJECT 05</span><a href="#intro">Back to introduction</a></footer>
+</body></html>
